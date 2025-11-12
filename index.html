@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Board-Agnostic Robot Architecture</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+  <header class="bg-indigo-600 text-white p-6 shadow-md">
+    <h1 class="text-3xl font-bold">Board-Agnostic Robot Architecture</h1>
+    <p class="mt-2 text-indigo-200">PC-first workflow with Digital Twin, MCU abstraction, and modular layers</p>
+  </header>
+
+  <main class="p-6 space-y-8">
+
+    <!-- Workflow Section -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">1️⃣ PC-First Workflow</h2>
+      <ul class="list-disc list-inside space-y-2">
+        <li>Develop & test ROS2 logic using the <strong>Digital Twin / Simulation</strong>.</li>
+        <li>Train AI models, validate navigation, perception, and arm motion safely on PC.</li>
+        <li>Implement or tweak hardware drivers behind the <strong>Abstraction Layer</strong>.</li>
+        <li>Deploy on physical robot with minimal changes to high-level logic.</li>
+        <li>Optional: Offload heavy AI tasks to Jetson while maintaining the same ROS2 interface.</li>
+      </ul>
+    </section>
+
+    <!-- Layers Section -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">2️⃣ System Layers</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Hardware Layer -->
+        <div class="bg-gray-50 border-l-4 border-indigo-500 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">🔌 Hardware Layer</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>Quadrature Encoders → <em>Odometry</em></li>
+            <li>IMU → <em>IMUData</em></li>
+            <li>LIDAR → <em>LidarScan</em></li>
+            <li>RGB-D Camera → <em>CameraImage</em></li>
+            <li>GPS → <em>GPSData</em></li>
+            <li>Motors / Wheels → <em>MotorCommand</em></li>
+            <li>Arm Servos → <em>ArmCommand</em></li>
+            <li>E-Stop → <em>EmergencyStop</em></li>
+          </ul>
+        </div>
+
+        <!-- MCU Layer -->
+        <div class="bg-gray-50 border-l-4 border-green-500 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">🔧 MCU Layer</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>Real-time drivers for sensors & actuators</li>
+            <li>Serial/USB/UART bridge → ROS2 topics</li>
+            <li>Safety: E-stop + watchdog</li>
+            <li>Board-agnostic: ESP32, Teensy, STM32</li>
+          </ul>
+        </div>
+
+        <!-- SBC Layer -->
+        <div class="bg-gray-50 border-l-4 border-yellow-500 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">💻 SBC Layer</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>ROS2 Nodes: Navigation, MoveIt, Perception, Teleop, Diagnostics</li>
+            <li>Edge AI / Lightweight ML inference</li>
+            <li>Tauri UI for local dashboard</li>
+            <li>Interfaces with Digital Twin and optional Jetson</li>
+          </ul>
+        </div>
+
+        <!-- Jetson Layer -->
+        <div class="bg-gray-50 border-l-4 border-red-500 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">🚀 Jetson Layer (Optional)</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>Heavy AI / Object Detection</li>
+            <li>Depth Processing / Realsense pipeline</li>
+            <li>Communicates via ROS2 topics, no logic changes needed</li>
+          </ul>
+        </div>
+
+        <!-- Digital Twin -->
+        <div class="bg-gray-50 border-l-4 border-indigo-300 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">🖥️ Digital Twin / Simulation</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>Mirrors physical robot via ROS2 topics</li>
+            <li>Feeds simulated sensors & actuators</li>
+            <li>Safe algorithm testing and AI training</li>
+          </ul>
+        </div>
+
+        <!-- Cloud Layer -->
+        <div class="bg-gray-50 border-l-4 border-purple-500 p-4 rounded-lg shadow">
+          <h3 class="font-bold text-lg mb-2">☁️ Cloud Layer</h3>
+          <ul class="text-gray-700 space-y-1 text-sm">
+            <li>Telemetry & mission logging</li>
+            <li>Web dashboard (React/Vue)</li>
+            <li>Database: PostgreSQL / MongoDB</li>
+            <li>WebSocket → live updates, REST → config / history</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Abstraction Layer -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">3️⃣ Abstraction Layer</h2>
+      <p class="text-gray-700 mb-2">Acts as the interface between hardware and high-level logic. Core to board-agnostic & PC-first development:</p>
+      <ul class="list-disc list-inside space-y-2 text-gray-700">
+        <li>Standardizes all sensor and actuator messages</li>
+        <li>Encapsulates hardware-specific optimizations</li>
+        <li>Enables PC-first development using Digital Twin</li>
+        <li>Minimal changes required for deploying on new boards</li>
+        <li>Tradeoff: +5–15% CPU, +10–30ms latency</li>
+      </ul>
+    </section>
+
+    <!-- Tradeoffs Section -->
+    <section class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-2xl font-semibold mb-4">4️⃣ Tradeoffs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-bold text-lg mb-2 text-green-600">Advantages ✅</h3>
+          <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
+            <li>Rapid prototyping & safe testing in simulation</li>
+            <li>Hardware flexibility & future-proofing</li>
+            <li>Parallel development of AI, logic, and drivers</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-lg mb-2 text-red-600">Disadvantages ❌</h3>
+          <ul class="list-disc list-inside space-y-1 text-gray-700 text-sm">
+            <li>Performance overhead (CPU + latency)</li>
+            <li>Extra complexity & abstraction maintenance</li>
+            <li>Hardware-specific optimizations may be limited</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-gray-200 text-gray-700 p-4 text-center text-sm">
+    Board-Agnostic Robot Architecture | Digital Twin & PC-First Workflow
+  </footer>
+</body>
+</html>
